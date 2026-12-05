@@ -15,6 +15,8 @@ Texture2D<float4> MeshDepthTex : register(t26);
 
 #include "ColorCommon.hlsli"
 
+Texture2D<float> SortedNearDepth : register(t30);
+
 float4 BuildLayer(float2 uv)
 {
     float4 aux = AuxTex.Sample(LinearSampler, uv);
@@ -23,6 +25,9 @@ float4 BuildLayer(float2 uv)
 
     float scene_depth = SceneDepthTex.Sample(LinearSampler, uv).x;
     float fake_depth = FakeDepthTex.Sample(LinearSampler, uv).x;
+
+    if (aux.g > 0.5 && SortedNearDepth.Sample(LinearSampler, uv) == fake_depth)
+        discard;
 
     if (HAS_MESH_MASK > 0.5)
     {

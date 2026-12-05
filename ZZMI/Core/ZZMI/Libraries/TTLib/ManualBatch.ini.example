@@ -1,0 +1,8 @@
+; Inside the character TextureOverride, after ZZMI SetTextures:
+CommandList\TTL\BatchDraws = ref CommandListTransparentDraws
+run = CommandList\TTL\BatchDiffuseAlpha
+
+[CommandListTransparentDraws]
+drawindexed = 11256, 39573, 0
+drawindexed = 648, 50829, 0
+drawindexed = 3708, 51477, 0

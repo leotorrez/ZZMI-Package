@@ -19,7 +19,15 @@ float SelectMask(float4 value)
     return saturate(mask);
 }
 
-void main(float4 uv_pack : TEXCOORD0, out float4 target : SV_Target0)
+#ifdef TTL_PEEL_BEHIND
+Texture2D<float> NearDepth : register(t30);
+#endif
+
+void main(
+#ifdef TTL_PEEL_BEHIND
+          float4 pixel : SV_Position,
+#endif
+          float4 uv_pack : TEXCOORD0, out float4 target : SV_Target0)
 {
     uint width = 0, height = 0;
     MaskTex.GetDimensions(width, height);
@@ -31,7 +39,18 @@ void main(float4 uv_pack : TEXCOORD0, out float4 target : SV_Target0)
     float threshold = DISCARD_THRESHOLD > 0.0 ? DISCARD_THRESHOLD : 0.999;
     float coverage = mask >= threshold ? 0.0 : (1.0 - mask) * saturate(OPACITY);
 
+#ifdef TTL_PEEL_COVERED
+    if (coverage <= 0.0001) discard;
+#endif
+#ifdef TTL_PEEL_BEHIND
+    if (pixel.z >= NearDepth.Load(int3(int2(pixel.xy), 0))) discard;
+#endif
+
     // R = final opacity, A = geometry-present marker.
+    #ifdef TTL_SORTED_FAR
+    target = float4(coverage, 1.0, 0.0, 1.0);
+#else
     target = float4(coverage, 0.0, 0.0, 1.0);
+#endif
 }
 
