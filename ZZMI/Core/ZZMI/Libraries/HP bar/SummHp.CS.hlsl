@@ -25,10 +25,20 @@ Texture1D<float4> IniParams : register(t120);
 #define total_raw		IniParams[1].y
 #define stride			IniParams[1].z
 
+// only characters' hp bars have cb1[13].z strictly inside this range; enemies' do not
+#define CHARACTER_Z_MIN	0.39
+#define CHARACTER_Z_MAX	0.61
+
 
 [numthreads(1, 1, 1)]
 void main()
 {
+	float z = cb1[13].z;
+	if (z <= CHARACTER_Z_MIN || z >= CHARACTER_Z_MAX)
+	{
+		return;
+	}
+
 	stored data = u0[0];
 
 	uint counter = data.acc.counter;
