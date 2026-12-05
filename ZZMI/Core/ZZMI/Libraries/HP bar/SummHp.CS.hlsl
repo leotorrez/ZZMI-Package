@@ -29,10 +29,6 @@ Texture1D<float4> IniParams : register(t120);
 [numthreads(1, 1, 1)]
 void main()
 {
-	float z = cb1[12].z;
-	if (z <= 0.39 || z >= 0.61)
-		return;
-
 	stored data = u0[0];
 
 	uint counter = data.acc.counter;
@@ -43,7 +39,7 @@ void main()
 
 	uint index = first_vertex * stride / 4;
 	int positionX = vb0[index];
-	uint value = (cb1[11].z + cb1[11].w) * 100.0 + 0.5;
+	uint value = (cb1[12].y + cb1[12].z) * 100.0 + 0.5;
 
 	uint3 hp = data.value;
 	int3 pos = data.pos;
